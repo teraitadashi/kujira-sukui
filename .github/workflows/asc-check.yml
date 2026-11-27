@@ -1,0 +1,26 @@
+name: asc-check
+# App Store Connect の接続確認（読み取りのみ）。必要なSecretsは ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create JWT and list apps (read-only)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$ASC_KEY_P8" > key.p8
+          TOKEN=$(node -e '
+            const c=require("crypto"),f=require("fs");
+            const b=x=>Buffer.from(x).toString("base64url");
+            const n=Math.floor(Date.now()/1000);
+            const h=b(JSON.stringify({alg:"ES256",kid:process.env.ASC_KEY_ID,typ:"JWT"}));
+            const p=b(JSON.stringify({iss:process.env.ASC_ISSUER_ID,iat:n,exp:n+900,aud:"appstoreconnect-v1"}));
+            const s=c.sign("sha256",Buffer.from(h+"."+p),{key:f.readFileSync("key.p8","utf8"),dsaEncoding:"ieee-p1363"}).toString("base64url");
+            process.stdout.write(h+"."+p+"."+s);')
+          curl -sS --fail -H "Authorization: Bearer $TOKEN" "https://api.appstoreconnect.apple.com/v1/apps?limit=50" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const j=JSON.parse(d);console.log((j.data||[]).map(a=>a.attributes.bundleId+" / "+a.attributes.name).join("\n")||"(no apps)")})'
+          rm -f key.p8

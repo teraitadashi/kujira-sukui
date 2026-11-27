@@ -1,0 +1,9 @@
+{
+  "appId": "jp.teraitadashi.kujirasukui",
+  "appName": "シャチとクジラの育成アクアリウム",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scheme": "App"
+  }
+}
