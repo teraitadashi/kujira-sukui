@@ -1,0 +1,9 @@
+{
+  "appId": "jp.teraitadashi.kujirasukui",
+  "appName": "クジラとシャチすくい",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scheme": "KujiraSukui"
+  }
+}

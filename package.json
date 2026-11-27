@@ -1,0 +1,18 @@
+{
+  "name": "kujira-sukui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "クジラとシャチすくい（iOSアプリ：Capacitorで包む）",
+  "scripts": {
+    "cap:sync": "cap sync ios",
+    "cap:add:ios": "cap add ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.5.0",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/ios": "8.6.3"
+  }
+}
