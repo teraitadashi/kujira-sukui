@@ -34,11 +34,11 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           cd ios/App
+          # 開発用プロファイル（実機登録が必要）を作らないよう、Archiveは署名なしで行う。
+          # 署名（App Store配布用）はExport時に、APIキーで自動作成する。
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos \
             -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM=868WVPY2FM CODE_SIGN_STYLE=Automatic
+            CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM=868WVPY2FM
       - name: Export IPA
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
