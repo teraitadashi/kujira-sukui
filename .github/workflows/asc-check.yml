@@ -9,6 +9,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Secrets登録の確認（値は表示しない・文字数のみ）
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          echo "ASC_KEY_ID length: ${#ASC_KEY_ID}"
+          echo "ASC_ISSUER_ID length: ${#ASC_ISSUER_ID}"
+          echo "ASC_KEY_P8 length: ${#ASC_KEY_P8}"
+          echo "ASC_KEY_P8 has BEGIN line: $(printf '%s' "$ASC_KEY_P8" | grep -c 'BEGIN PRIVATE KEY')"
       - name: App Store Connect API 接続テスト（読み取りのみ）
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
