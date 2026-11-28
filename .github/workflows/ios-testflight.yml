@@ -6,7 +6,7 @@ jobs:
   build:
     runs-on: macos-latest
     env:
-      BUNDLE_ID: jp.teraitadashi.kujirasukui
+      BUNDLE_ID: jp.teraitadashi.kujirasukui2
       KEY_PATH: ${{ github.workspace }}/AuthKey.p8
     steps:
       - uses: actions/checkout@v4
