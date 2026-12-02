@@ -1,7 +1,9 @@
 name: ios-testflight
-# 手動実行のみ。Xcodeビルド → App Store Connect（TestFlight）へアップロード
+# 手動実行、または作業ブランチへのpushで実行。Xcodeビルド → App Store Connect（TestFlight）へアップロード
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/serene-hawking-56jijk]
 jobs:
   build:
     runs-on: macos-latest
