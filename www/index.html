@@ -2087,6 +2087,14 @@ $('#uiIcon').addEventListener('click', () => {
 });
 
 /* ===== 広告（リワード）。Web版は疑似広告、iOS版ではAdMobのリワード広告に差し替える ===== */
+/* ===== 広告設定 =====
+   AD_TEST_MODE: true の間はGoogleのテスト用広告を表示する（審査提出前に必ず false にする） */
+const AD_TEST_MODE = true;
+const AD_REWARD_ID_PROD = 'ca-app-pub-5413494138817739/6034387195';
+const AD_REWARD_ID_TEST = 'ca-app-pub-3940256099942544/1712485313';
+const isNativeApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const AdMobPlugin = () => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) || null;
+
 const Ads = {
   key: 'orcaAdCount.v1',
   dailyLimit: 10,
@@ -2098,8 +2106,26 @@ const Ads = {
   bump() {
     try { localStorage.setItem(this.key, JSON.stringify({ day: this.today(), n: this.todayCount() + 1 })); } catch (e) {}
   },
+  async initNative() {
+    const A = AdMobPlugin(); if (!A) return;
+    try { await A.requestTrackingAuthorization(); } catch (e) {}
+    try { await A.initialize(); } catch (e) {}
+  },
+  async showNative(onReward) {
+    const A = AdMobPlugin();
+    const adId = AD_TEST_MODE ? AD_REWARD_ID_TEST : AD_REWARD_ID_PROD;
+    try {
+      await A.prepareRewardVideoAd({ adId });
+      await A.showRewardVideoAd(); // 最後まで見ると解決する（途中で閉じると例外）
+      this.bump();
+      onReward();
+    } catch (e) {
+      showToast('広告を読み込めませんでした。少し待ってからもう一度お試しください');
+    }
+  },
   showRewarded(onReward) {
     if (this.todayCount() >= this.dailyLimit) { showToast('今日の広告ポイントは上限です（明日また見られます）'); return; }
+    if (isNativeApp() && AdMobPlugin()) { this.showNative(onReward); return; }
     const ov = $('#adOverlay'), btn = $('#adClose');
     ov.classList.remove('hidden');
     let left = 5;
@@ -2118,6 +2144,7 @@ const Ads = {
     };
   }
 };
+if (isNativeApp()) Ads.initNative();
 document.addEventListener('click', (e) => {
   const b = e.target && e.target.closest ? e.target.closest('#adRewardBtn') : null;
   if (!b) return;
