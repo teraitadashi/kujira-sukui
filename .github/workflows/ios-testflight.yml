@@ -41,6 +41,11 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
             CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="$TEAM_ID" \
             MARKETING_VERSION="$MARKETING_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+          # 未署名のままだと同梱フレームワーク（広告SDK等）がExport時に署名されないため、仮署名（ad-hoc）を付けておく
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          for f in "$APP"/Frameworks/*; do codesign --force --sign - "$f"; done
+          codesign --force --sign - "$APP"
+          codesign --verify --deep --strict "$APP" && ls "$APP/Frameworks"
       - name: 署名してTestFlightへアップロード
         run: |
           O="$RUNNER_TEMP/ExportOptions.plist"
