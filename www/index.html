@@ -407,7 +407,7 @@ const Platform = {
 const Ads = {
   // ★ 本番のAdMobインタースティシャル広告ユニットIDをここに入れる（現在はGoogleのテスト用ID）
   UNIT: { ios: 'ca-app-pub-3940256099942544/4411468910', android: 'ca-app-pub-3940256099942544/1033173712' },
-  A: null, ready: false, showing: false, pending: null,
+  A: null, inited: false, loading: false, ready: false, showing: false, pending: null,
   async init() {
     try {
       if (!Platform.isNative) return;
@@ -419,18 +419,29 @@ const Ads = {
       await A.addListener('interstitialAdFailedToLoad', () => { this.ready = false; });
       await A.addListener('interstitialAdDismissed', () => this.closed());
       await A.addListener('interstitialAdFailedToShow', () => this.closed());
-      let c = await A.requestConsentInfo();
-      if (c.isConsentFormAvailable && c.status === 'REQUIRED') c = await A.showConsentForm();
-      if (!c.canRequestAds) return;
+      // 同意フォームが未設定・通信不可でも続行する（日本では同意フォームは不要）
+      try {
+        let c = await A.requestConsentInfo();
+        if (c.isConsentFormAvailable && c.status === 'REQUIRED') c = await A.showConsentForm();
+        if (c.status === 'REQUIRED' && !c.canRequestAds) return;
+      } catch (e) { }
+      // 追跡の許可（iOS）。許可されなくても広告は出せる
+      try {
+        const t = await A.trackingAuthorizationStatus();
+        if (t.status === 'notDetermined') await A.requestTrackingAuthorization();
+      } catch (e) { }
       await A.initialize();
+      this.inited = true;
       this.load();
     } catch (e) { /* 広告が使えなくてもゲームは続ける */ }
   },
   load() {
-    if (!this.A || this.ready) return;
-    this.A.prepareInterstitial({ adId: this.unit }).then(() => { this.ready = true; }).catch(() => { this.ready = false; });
+    if (!this.inited || this.ready || this.loading) return;
+    this.loading = true;
+    this.A.prepareInterstitial({ adId: this.unit }).then(() => { this.ready = true; }, () => { this.ready = false; }).then(() => { this.loading = false; });
   },
   closed() {
+    if (!this.showing) return;
     this.showing = false; this.ready = false;
     const f = this.pending; this.pending = null;
     this.load();
@@ -438,7 +449,8 @@ const Ads = {
   },
   // 広告を出してから done を呼ぶ。広告が無い・出せない時はすぐ done を呼ぶ
   show(done) {
-    if (!this.A || !this.ready || this.showing) { done(); return; }
+    if (this.showing) return; // 連打で二重に進まないようにする
+    if (!this.ready) { this.load(); done(); return; }
     this.showing = true; this.pending = done;
     this.A.showInterstitial({ adId: this.unit }).catch(() => this.closed());
   }
@@ -1431,10 +1443,12 @@ function updatePaper(t) {
 const SND = (() => {
   let ctx = null, master = null, noiseBuf = null, amb = null;
   function init() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => { }); return; }
     try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); master = ctx.createGain(); master.gain.value = .8; master.connect(ctx.destination);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (e) { ctx = null; }
   }
+  // 裏に回ったら音を止め、戻ったら再開する
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; try { (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => { }); } catch (e) { } });
   const on = () => ctx && DB.sound;
   function noise(dur, f0, f1, q, vol, type) {
     if (!on()) return; const t = ctx.currentTime; const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = type || 'lowpass'; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
