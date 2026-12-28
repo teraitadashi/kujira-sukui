@@ -20,6 +20,12 @@ jobs:
         run: |
           npm install
           npx cap sync ios
+      - name: Show SDK privacy manifests
+        run: |
+          # App Store Connectの「アプリのプライバシー」回答の根拠として、SDKの申告内容を表示する
+          find ios/App/Pods -path '*ios-arm64/*' -name PrivacyInfo.xcprivacy | while read -r f; do
+            echo "== $f"; plutil -convert json -o - "$f"; echo
+          done
       - name: Write App Store Connect key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
