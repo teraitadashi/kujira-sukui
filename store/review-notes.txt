@@ -1,0 +1,25 @@
+1. Screen recording
+A screen recording captured on a physical iPhone is attached to our reply in App Store Connect. It starts with launching the app and shows the typical user flow. The app has no account registration, login, user-generated content shared with others, or paid content.
+
+2. Purpose and target audience
+"Kujira to Shachi Sukui" (Whale & Orca Scoop) is a casual 3D game inspired by goldfish scooping, a traditional Japanese summer festival game. Players scoop whales, dolphins and orcas with a paper scoop ("poi"). It is intended for a general audience who enjoy casual games and sea animals. It offers short play sessions and a 3D encyclopedia of 44 species with size, weight and descriptions, so players can learn about sea animals while having fun.
+
+3. How to access the main features
+No login, credentials or sample files are required.
+- Play: tap the large yellow button "すくってあそぶ" on the home screen. Drag the scoop over an animal and release your finger to scoop it. The game ends when the paper scoop breaks. You can also end it with the pause button at the top left, then "やめてけっかを見る".
+- After each game: the result screen appears. Tapping "もういちど" (play again) or "ホームへ" (home) may show a full-screen ad before continuing.
+- Encyclopedia: tap "図鑑" on the home screen, then tap a discovered animal to view its 3D model.
+- History: "りれき". Settings and save data copy/restore: "せってい".
+
+4. External services
+- Google AdMob (Google Mobile Ads SDK, including Google User Messaging Platform): used only to display ads. The App Tracking Transparency prompt is shown before ads are initialized.
+The game itself runs entirely on the device and works offline. There is no developer server, data provider, authentication service, payment processor or AI service. Game records and the optional player name are stored only on the device.
+
+5. Regional differences
+None. The app works the same in all regions. It is currently offered only in Japan, in Japanese.
+
+6. Regulated industry / protected third-party material
+Not applicable. The app is not in a regulated industry and does not include protected third-party characters, logos or media.
+
+7. In-App Purchase
+None. The app is free and has no in-app purchases or subscriptions.
